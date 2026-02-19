@@ -22,7 +22,7 @@ exports.getDashboardStats = async (req, res) => {
         SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending_schedules,
         SUM(CASE WHEN status = 'completed' AND DATE(completed_at) = CURDATE() THEN 1 ELSE 0 END) as completed_today
       FROM collection_schedules
-      WHERE scheduled_date >= CURDATE()
+      WHERE scheduled_date = CURDATE()
     `);
 
     // Report statistics
@@ -145,7 +145,7 @@ exports.getCollectionTrends = async (req, res) => {
         COUNT(*) as collections,
         COALESCE(SUM(waste_amount), 0) as total_waste
       FROM collection_history
-      WHERE collection_date >= DATE_SUB(CURDATE(), INTERVAL ? DAY)
+      WHERE collection_date >= DATE_SUB(NOW(), INTERVAL ? DAY)
       GROUP BY DATE(collection_date)
       ORDER BY date ASC
     `, [parseInt(days)]);
