@@ -95,11 +95,11 @@ exports.updateUser = async (req, res) => {
       updates.push('email = ?');
       values.push(email);
     }
-    if (phone !== undefined) {
+    if (phone !== undefined && phone !== null) {
       updates.push('phone = ?');
       values.push(phone);
     }
-    if (address !== undefined) {
+    if (address !== undefined && address !== null) {
       updates.push('address = ?');
       values.push(address);
     }
@@ -117,11 +117,10 @@ exports.updateUser = async (req, res) => {
     }
 
     updates.push('updated_at = CURRENT_TIMESTAMP');
-    values.push(userId);
 
     await db.query(
       `UPDATE users SET ${updates.join(', ')} WHERE id = ?`,
-      values
+      [...values, userId]
     );
 
     // Get updated user
